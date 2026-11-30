@@ -50,7 +50,8 @@ PromptName = Annotated[str, Field(min_length=2, max_length=120, pattern="^[A-Za-
 # A client form sends an untouched optional box as an empty string; that means the default, written brief.
 PromptFormat = Annotated[Literal["", "written brief", "one-pager", "interactive dashboard"],
                          Field(description="One of: written brief, one-pager, interactive dashboard. Leave blank for a written brief.")]
-QueryText = Annotated[str, Field(min_length=2, max_length=200, pattern=r"^[A-Za-z0-9À-ɏ &'.,()\-:/]+$")]
+# Also the typographic apostrophe (U+2019) and en dash (U+2013), as in PromptName; name matching treats them like ' and -.
+QueryText = Annotated[str, Field(min_length=2, max_length=200, pattern="^[A-Za-z0-9\u00c0-\u024f &'\u2019.,()\\-\u2013:/]+$")]
 
 
 def set_guard(g: Guard | None) -> None:  # tests inject a mock transport

@@ -43,6 +43,9 @@ FORMATS = {
 }
 
 
+ARTICLE = {"written brief": "a", "one-pager": "a", "interactive dashboard": "an"}  # by sound: "a one-pager"
+
+
 def brief_text(institution: str, fmt: BriefFormat) -> str:
-    return (f"Prepare a {fmt} for this U.S. institution: {institution}\n\nUse the highered tools in this order:\n{STEPS}\n\n"
+    return (f"Prepare {ARTICLE[fmt]} {fmt} for this U.S. institution: {institution}\n\nUse the highered tools in this order:\n{STEPS}\n\n"
             f"Rules:\n{RULES}\n\nLayout: {LAYOUT}\n\nFormat: {FORMATS[fmt]}")

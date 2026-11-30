@@ -1,3 +1,4 @@
+import json
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -15,6 +16,17 @@ async def test_resolve_by_every_identifier(upstream):
         assert d["candidates"][0]["unitid"] == "999001"
     # bare 6 digits that are also an OPEID6 prefix
     assert (await s.resolve_institution("099901"))["data"]["candidates"][0]["match_basis"] == "exact_opeid6"
+
+
+async def test_resolve_accepts_typographic_apostrophe_and_en_dash(upstream):
+    # Phones and word processors type these. Called through the MCP layer so the input pattern applies, as it does for a client.
+    async def resolve(q):
+        res = await s.mcp.call_tool("resolve_institution", {"query": q, "kind": "name"})
+        assert not res.is_error, q
+        return json.loads(res.content[0].text)
+    plain, typed = await resolve("South University-Montgomery"), await resolve("South University\u2013Montgomery")
+    assert plain["data"]["resolved"] and typed["data"]["candidates"] == plain["data"]["candidates"]
+    assert (await resolve("Harvard University\u2019s"))["data"]["kind"] == "name"
 
 
 async def test_never_guesses_on_ambiguity(upstream):

@@ -24,6 +24,9 @@ async def rejected(name, args) -> bool:
     ("get_institution_profile", {"unitid": "../../etc"}),
     ("resolve_institution", {"query": "x" * 5000}),
     ("resolve_institution", {"query": "Test\nCollege"}),  # no line breaks: the text pattern allows spaces, not \s
+    ("resolve_institution", {"query": "Test \u201cCollege\u201d"}),  # curly double quotes stay out; only the apostrophe and en dash were added
+    ("resolve_institution", {"query": "Test\u2014College"}),  # em dash
+    ("resolve_institution", {"query": "Test\u2018College"}),  # left single quote
     ("search_institutions", {"name_contains": "Col١ege"}),  # an Arabic-Indic digit must not satisfy a text pattern either (\w would admit it)
     ("resolve_institution", {"query": "ok name", "kind": "sql"}),
     ("resolve_institution", {"query": "Test College A", "state": "Massachusetts"}),

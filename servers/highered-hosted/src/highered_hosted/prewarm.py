@@ -16,7 +16,7 @@ from highered_funding import server as funding
 from highered_institutions import server as institutions
 from highered_labor_market import server as labor_market
 from highered_risk import server as risk
-from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 
 UNITID = "166027"  # the institution the institutions server already probes to detect published IPEDS years
 OPEID = "00215500"
@@ -51,6 +51,15 @@ async def _settle(part) -> None:
         await asyncio.gather(*pending, return_exceptions=True)
 
 
+def _reason(e: ToolError) -> str:
+    """The failure as the build log should show it. For a crash, the SDK's message is only "Error executing tool <name>" and
+    the real exception is chained as __cause__; name it here. This log is the operator's build output, never sent to a client."""
+    cause = e.__cause__
+    if isinstance(e, UnexpectedToolError) and cause is not None:
+        return f"{e} ({type(cause).__name__}: {cause})"
+    return str(e)
+
+
 async def warm(part, name: str, args: dict) -> tuple[bool, float, str]:
     """Call one tool until it answers without an error, up to ATTEMPTS times. A 'still downloading' answer is retried at once (the
     download has finished by then); any other failure is retried after a growing pause. Returns (ok, seconds, last error)."""
@@ -63,7 +72,7 @@ async def warm(part, name: str, args: dict) -> tuple[bool, float, str]:
             content = getattr(result, "content", None) or []
             text = getattr(content[0], "text", "") if content else ""
         except ToolError as e:  # a tool's own safe-to-show failure; anything else is a bug and should stop the build
-            is_error, text = True, str(e)
+            is_error, text = True, _reason(e)
         await _settle(part)
         if not is_error:
             return True, time.monotonic() - t0, ""
