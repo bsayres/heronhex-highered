@@ -9,7 +9,7 @@ Read-only MCP servers over free public U.S. higher-education data. Thin determin
 - `plugin-hosted/`: the code-free plugin bundle for the directory (skills plus `.mcp.json` pointing at `https://mcp.heronhex.com/mcp`). Its skills are copies of `servers/*/SKILL.md` and `skills/institution-brief/`; a test fails if they drift. After changing a skill, copy it there and raise `version` in `plugin-hosted/.claude-plugin/plugin.json`.
 
 ## Hosted deploy
-- `.github/workflows/deploy-hosted.yml` builds and deploys to Fly.io (app `heronhex-highered`, one machine) every Monday and on manual dispatch (`gh workflow run deploy-hosted.yml`). A push to `main` does not deploy; it only runs the tests.
+- `.github/workflows/deploy-hosted.yml` builds and deploys to Fly.io (app `heronhex-highered`, one machine) every Monday and on manual dispatch (`gh workflow run deploy-hosted.yml`). A push to `main` does not deploy; it only runs the tests. The schedule says 09:17 UTC, but GitHub has started these runs 10 to 12 hours late; for a change that must be live sooner, run the workflow by hand.
 - The build pre-warms every bulk file and fails if any load fails, so a failed rebuild leaves the previous image serving. If the run fails, read the pre-warm lines in its log for the reason.
 - Never turn the Cloudflare proxy on for `mcp.heronhex.com`: Bot Fight Mode returns 403 to Python clients.
 
