@@ -4,7 +4,7 @@ import logging
 import math
 import sys
 import time
-from typing import Annotated
+from typing import Annotated, Literal
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -42,8 +42,14 @@ _guard: Guard | None = None
 _index_cache: dict[str, cw.Index] = {}
 # Letters (ASCII and accented Latin, for names such as Méndez), ASCII digits only (never \w or \d, which admit other scripts' digits), spaces, no line breaks.
 NameText = Annotated[str, Field(min_length=2, max_length=120, pattern=r"^[A-Za-z0-9À-ɏ &'.,()\-]+$")]
-# The prompt text is interpolated into instructions, so it takes a name or id only: no newlines, quotes, colons or markup.
-PromptName = Annotated[str, Field(min_length=2, max_length=120, pattern=r"^[A-Za-z0-9 &'.,()-]+$")]
+# The prompt text is interpolated into instructions, so it takes a name or id only: no newlines, double quotes, colons or markup.
+# Accented Latin letters, the typographic apostrophe (U+2019) and the en dash (U+2013) are allowed because
+# phones and word processors type them in names such as St. John's (curly) and Wisconsin-Madison (en dash).
+PromptName = Annotated[str, Field(min_length=2, max_length=120, pattern="^[A-Za-z0-9\u00c0-\u024f &'\u2019.,()\\-\u2013]+$",
+                                  description="College or university name, or its UNITID. Example: Roxbury Community College.")]
+# A client form sends an untouched optional box as an empty string; that means the default, written brief.
+PromptFormat = Annotated[Literal["", "written brief", "one-pager", "interactive dashboard"],
+                         Field(description="One of: written brief, one-pager, interactive dashboard. Leave blank for a written brief.")]
 QueryText = Annotated[str, Field(min_length=2, max_length=200, pattern=r"^[A-Za-z0-9À-ɏ &'.,()\-:/]+$")]
 
 
@@ -616,8 +622,8 @@ async def compare_institutions(unitids: Annotated[list[UnitId], Field(min_length
 
 @mcp.prompt(name="institution_brief", title="Institution brief",
             description="Prepare a sourced brief, one-pager or interactive dashboard for one U.S. college from all the highered tools.")
-def institution_brief(institution: PromptName, format: prompts.BriefFormat = "written brief") -> str:
-    return prompts.brief_text(institution, format)
+def institution_brief(institution: PromptName, format: PromptFormat = "") -> str:
+    return prompts.brief_text(institution, format or "written brief")
 
 
 def main() -> None:
