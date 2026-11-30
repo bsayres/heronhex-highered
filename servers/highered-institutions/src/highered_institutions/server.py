@@ -46,7 +46,7 @@ NameText = Annotated[str, Field(min_length=2, max_length=120, pattern=r"^[A-Za-z
 # Accented Latin letters, the typographic apostrophe (U+2019) and the en dash (U+2013) are allowed because
 # phones and word processors type them in names such as St. John's (curly) and Wisconsin-Madison (en dash).
 PromptName = Annotated[str, Field(min_length=2, max_length=120, pattern="^[A-Za-z0-9\u00c0-\u024f &'\u2019.,()\\-\u2013]+$",
-                                  description="College or university name, or its UNITID. Example: Roxbury Community College.")]
+                                  description="College or university name, or its UNITID. Example: Coastal Carolina University.")]
 # A client form sends an untouched optional box as an empty string; that means the default, written brief.
 PromptFormat = Annotated[Literal["", "written brief", "one-pager", "interactive dashboard"],
                          Field(description="One of: written brief, one-pager, interactive dashboard. Leave blank for a written brief.")]

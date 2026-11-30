@@ -85,9 +85,9 @@ async def test_http_endpoint(monkeypatch, tmp_path):
 
         # The prompt as a client form submits it: the optional format box left empty arrives as "".
         r = await c.post(hosted.MCP_PATH, json={"jsonrpc": "2.0", "id": 4, "method": "prompts/get", "params": {
-            "name": "institution_brief", "arguments": {"institution": "Roxbury Community College", "format": ""}}}, headers=headers)
+            "name": "institution_brief", "arguments": {"institution": "Coastal Carolina University", "format": ""}}}, headers=headers)
         assert r.status_code == 200, r.text
-        assert "Roxbury Community College" in _payload(r)["result"]["messages"][0]["content"]["text"]
+        assert "Coastal Carolina University" in _payload(r)["result"]["messages"][0]["content"]["text"]
 
         r = await c.post(hosted.MCP_PATH, json={"jsonrpc": "2.0", "id": 3, "method": "tools/list"}, headers={**headers, "host": "evil.example"})
         assert r.status_code == 421
