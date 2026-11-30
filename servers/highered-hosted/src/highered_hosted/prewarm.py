@@ -68,7 +68,7 @@ async def warm(part, name: str, args: dict) -> tuple[bool, float, str]:
     for attempt in range(1, ATTEMPTS + 1):
         try:
             result = await part.mcp.call_tool(name, args)
-            is_error = bool(getattr(result, "isError", False))
+            is_error = bool(getattr(result, "is_error", False))  # the SDK's Python name; "isError" is only the JSON field name
             content = getattr(result, "content", None) or []
             text = getattr(content[0], "text", "") if content else ""
         except ToolError as e:  # a tool's own safe-to-show failure; anything else is a bug and should stop the build

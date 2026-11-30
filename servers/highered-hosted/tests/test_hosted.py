@@ -4,6 +4,7 @@ import json
 import httpx
 import pytest
 from mcp.server.mcpserver.exceptions import UnexpectedToolError
+from mcp.types import CallToolResult, TextContent
 
 from highered_hosted import prewarm
 from highered_hosted import server as hosted
@@ -141,3 +142,19 @@ async def test_prewarm_log_names_the_exception_behind_a_bare_crash(monkeypatch):
     monkeypatch.setattr(prewarm, "PAUSE", 0.01)
     ok, _secs, note = await prewarm.warm(_Crashing(), "resolve_institution", {})
     assert not ok and note == "Error executing tool resolve_institution (KeyError: 'inst_name')"
+
+
+class _ErrorResult:
+    """A stand-in part whose tool reports failure as an error result instead of raising."""
+
+    def __init__(self):
+        self.mcp = self
+
+    async def call_tool(self, name, args):
+        return CallToolResult(content=[TextContent(type="text", text="Could not reach educationdata.urban.org.")], is_error=True)
+
+
+async def test_prewarm_counts_an_error_result_as_a_failure(monkeypatch):
+    monkeypatch.setattr(prewarm, "PAUSE", 0.01)
+    ok, _secs, note = await prewarm.warm(_ErrorResult(), "resolve_institution", {})
+    assert not ok and note == "Could not reach educationdata.urban.org."
