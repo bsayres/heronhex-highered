@@ -1,4 +1,4 @@
-# Plan: change feed (draft for review, 2026-11-30)
+# Plan: change feed (2026-11-30; decisions recorded 2026-12-09)
 
 Status: Milestone 0 research done (section 7); nothing built. Items still marked **OPEN** need a decision or a later measurement.
 
@@ -44,14 +44,14 @@ This follows the earlier decision for the composed brief (skill first, no new pa
 | highered-accreditation | `list_recent_accreditation_actions` | `since` date, and `state` or `unitids` |
 | highered-risk | `list_recent_audits` | `since`, and `state` or `unitids` |
 | highered-risk | `list_hcm_changes` | `state` or `unitids`; compares the two most recent FSA files |
-| highered-institutions | `list_closures` | `since`, `state` (IPEDS now; FSA closed-school data if section 5 confirms it) |
+| highered-risk | `list_closures` | `since`, and `state` or `unitids`; FSA weekly closed-school file (7.4), IPEDS only to link OPEID to UNITID |
 
 Plus an MCP prompt `what_changed` (inputs: a state or a list of names/UNITIDs, and a period) and a `what-changed` skill. Both call the tools in parallel, sort everything by date and keep each item's own source line. Asking for a change feed should be as easy as the institution brief is today.
 
 ### Inputs and limits
-- `since`: an ISO date (`[0-9]{4}-[0-9]{2}-[0-9]{2}`), at most 366 days ago and not in the future.
+- `since`: an ISO date (`[0-9]{4}-[0-9]{2}-[0-9]{2}`), at most 366 days ago and not in the future. Default: 30 days ago. `list_hcm_changes` takes no `since`: it always compares the newest FSA file with the one before it and states both dates.
 - `state`: the existing 2-letter pattern.
-- `unitids`: 1 to 50 six-digit UNITIDs.
+- `unitids`: 1 to 50 six-digit UNITIDs. No "same system" input: IPEDS system names are free text, so matching on them risks misattribution. For a system, Claude gathers the members first (`compare_peers(scope="same_system")` or `resolve_institution`) and passes the list, so the user sees exactly who is included.
 - Give exactly one of `state` or `unitids`; giving both or neither is rejected.
 - At most 200 items per response, newest first. If more exist, a warning says so and suggests a shorter period. Nothing is silently dropped.
 
@@ -104,12 +104,12 @@ Each milestone ends with a commit (what works, what is unverified, what was skip
 4. `list_closures`.
 5. The `what_changed` prompt and skill, a copy into `plugin-hosted/` with a version bump, README and threat-model updates, and a three-institution validation as in `docs/validation`.
 
-## 6. Decisions needed from you
+## 6. Decisions (recorded 2026-12-09)
 
-1. **Scope:** state and a UNITID list only, or also "same system"? (System names are free text in IPEDS, which is a known matching risk.)
-2. **Longest look-back:** 366 days proposed.
-3. **HCM history:** if FSA keeps no earlier files, is the GitHub artifact option acceptable?
-4. **Later, not now:** a public weekly page or RSS feed of the same items on mcp.heronhex.com for people who don't use Claude. It would be a new public endpoint, so it would need its own review.
+1. **Scope:** a state or a UNITID list only. No "same system" input (see section 3, Inputs). It can be added later on top of the list if people ask for it.
+2. **Look-back:** at most 366 days, default 30. The HCM comparison ignores the range (newest file against the previous one).
+3. **HCM history:** moot. FSA keeps every earlier file (7.1), so no GitHub artifact or volume.
+4. **No RSS feed and no public page.** The feed exists only inside Claude, through the tools, the prompt and the skill. A public page would be a new public endpoint and would need its own plan and review if it ever comes back.
 
 ## 7. Milestone 0 findings (2026-11-30)
 
@@ -163,8 +163,8 @@ All probes were read-only, run with independent scripts in a scratch folder (nev
 - Accreditation: add a category filter; program actions are opt-in.
 - Audits: match by UEI; EIN only with the shared-EIN flag; say that state-wide audits hide some public institutions.
 
-### 7.7 Decisions needed before Milestone 1
-1. Approve `user-api.fsapartners.ed.gov` as a new host (closures), knowing its endpoints are undocumented. If not, closures fall back to IPEDS (annual) or are left out.
-2. Default accreditation filter: everything except routine renewals and location changes, with program accreditation opt-in. Agree?
-3. The three scope questions in section 6 still stand (system scope, look-back, and the later public page or RSS). Question 3 there (GitHub artifact) is now moot.
-4. The DAPIP lag measurement needs a second download on or after 2026-12-07. It doesn't block Milestone 1, which can ship with "by action date" wording.
+### 7.7 Decisions (owner, 2026-12-09)
+1. **Approved:** `user-api.fsapartners.ed.gov` as a new host, for closures only, knowing its endpoints are undocumented. It goes in the risk server's allowlist, README and `docs/threat-model.md` in the same change as `list_closures`. If FSA changes the endpoints, `list_closures` reports `source_unavailable`; it does not fall back to IPEDS silently.
+2. **Approved:** the accreditation default hides routine renewals and location changes. Program accreditation is opt-in (off unless asked).
+3. Scope, look-back and the public page/RSS: recorded in section 6.
+4. **Still open:** the DAPIP lag measurement (a second download on or after 2026-12-07). It doesn't block Milestone 1, which ships with "by action date" wording.
