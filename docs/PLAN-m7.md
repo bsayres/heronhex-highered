@@ -78,6 +78,7 @@ Caveat: the EDUCAUSE list is about IT issues, so only items 3, 6 and 10 bear on 
 - **Financial Value Transparency (probed 2026-11-01):** no usable public file today.
   - `studentaid.gov/data-center/school/ge` is reachable (not blocked by robots.txt; Crawl-delay 7 already honored by the risk server) but only offers the **2015** gainful-employment debt-to-earnings spreadsheets (`GE-DMYR-2015-Final-Rates.xls`, `GE_SSA_Earnings_2014.xls`), which are old and legacy .xls.
   - The 2023 FVT/GE rule's program information website was planned but I found no published program-level file. One secondary source says the framework was renamed "Student Tuition and Transparency System (STATS) and Earnings Accountability" with a July 1, 2026 date, and the Federal Register lists an April 2026 earnings-premium proposal; I could not confirm either from a primary source (the NASFAA page returned 403). Status is in flux.
+  - **Superseded 2026-12-15:** ED has since published a program-level file; see `docs/PLAN-earnings-screener.md`.
   - **Recommendation: do not build.** College Scorecard field-of-study data already supplies program-level debt and earnings (used by `get_program_outcomes`), and the Scorecard "Most Recent Data by Field of Study" file is 34 MB, updated 2026-10-15. Revisit when the Department publishes a program-level file with a stable URL.
 
 ## Decisions I need

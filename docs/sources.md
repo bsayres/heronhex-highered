@@ -256,3 +256,10 @@ Top level: `.github/workflows` (21 files incl. `publish-pypi.yml`), `badges`, `d
 - Checked against an independent read of the files: Test College A fall 2023 full-time 39% (42 of 108), part-time 21% (21 of 99), ratio 14; fall 2022 37% (22 of 60) and 30% (28 of 92); fall 2020 69% (108 of 156); fall 2019 48% (87 of 183). Test College B fall 2023 62% (178 of 285); Test University C 78% (578 of 743) with no part-time cohort (flag A).
 - IPEDS definition: the full-time retention rate is the share of the prior fall's full-time cohort (minus exclusions, plus inclusions since fall 2016) that is enrolled again the next fall at the same institution as either a full- or part-time student; the part-time rate is defined the same way.
 - Dual enrollment counts are not published; the yes/no flags exist only in `IC2023_RV` and are absent from `IC2024`, so dual enrollment is not built.
+
+### ED 2026 Program Performance Data (PPD:2026): VERIFIED 2026-12-15, downloaded by hand
+- File: `https://www.ed.gov/media/document/ahead-session-2-program-performance-data-debt-earnings-and-earnings-test-metrics-112908.xlsx` (51,907,761 bytes, SHA-256 `d74a6a2b9f24ed867b1d0aeb21f685202dfaffbe08609455523fce51f2d5fa4f`). `www.ed.gov` returned 403 to automated requests, so the owner downloaded it in a browser.
+- One row per 6-digit OPEID, 4-digit CIP and credential level. Columns used: `count_wne_p4`, `md_earn_wne_p4`, `ge_earn_test_bm_algn` (benchmark), `mstr_obbb_fail_cip2_wageb` (flag), `which_test_cip2_wageb` (benchmark type).
+- `earn_bnchmrk_cip2_wageb` and `fail_obbb_cip2_wageb` leave out certificates ("Not Listed in Section 84001"). Every certificate benchmark equals the state or national high school median in the same row.
+- Rule: 91 FR 40136 (July 1, 2026). Delay list: Table 5.22, page 40236. ED says PPD:2026 is not the dataset that will administer the rule.
+- **Not confirmed**: completer years, tax year and dollar year, pending ED's technical appendix and codebook.

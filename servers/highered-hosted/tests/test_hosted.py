@@ -158,3 +158,9 @@ async def test_prewarm_counts_an_error_result_as_a_failure(monkeypatch):
     monkeypatch.setattr(prewarm, "PAUSE", 0.01)
     ok, _secs, note = await prewarm.warm(_ErrorResult(), "resolve_institution", {})
     assert not ok and note == "Could not reach educationdata.urban.org."
+
+
+def test_the_installed_labor_server_can_read_its_bundled_earnings_data():
+    from highered_labor_market.sources import ppd
+    assert "site-packages" in str(ppd.DIR)  # the installed copy, not the source tree
+    assert ppd.meta()["rows"] == 209321 and ppd.for_opeid6("001081")

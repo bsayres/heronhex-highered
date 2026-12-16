@@ -1,6 +1,6 @@
 ---
 name: highered-labor-market
-description: Use for questions about what workers in an occupation earn in a state or in the metropolitan area around a college (for example "what do registered nurses make in New Mexico"), job projections for an occupation, whether an institution's programs line up with labor-market demand, occupations linked to a program, O*NET skills, and an institution's program awards and earnings, with the highered-labor-market MCP server (BLS wages and projections, College Scorecard).
+description: Use for questions about what workers in an occupation earn in a state or in the metropolitan area around a college (for example "what do registered nurses make in New Mexico"), job projections for an occupation, whether an institution's programs line up with labor-market demand, occupations linked to a program, O*NET skills, an institution's program awards and earnings, and which of a college's programs fall below the federal earnings test benchmark (the rule that can end Direct Loans for a program), with the highered-labor-market MCP server (BLS wages and projections, College Scorecard).
 ---
 
 # Using highered-labor-market
@@ -13,6 +13,8 @@ description: Use for questions about what workers in an occupation earn in a sta
 3b. For "who else offers this program" or "where do we rank", use `find_program_offerings(cip4, credential, state?, unitid?)`. Ranks are by award counts (two years added), ties share a rank, and when `complete` is false there are no ranks: say so and suggest adding a state. Counts are awards, not enrollment.
 4. For one occupation use `get_occupation_outlook` (demand) and `get_occupation_skills` (what the work requires). `map_program_to_occupations` shows the program-to-occupation links on their own.
 5. For a state's own projections use `get_state_occupation_outlook`, or pass `state` to `get_program_alignment`. For what workers in an occupation earn in a state or near an institution, find the occupation's code with `search_occupations(keyword)` when you only have its name (for example "registered nurses"; show the candidates and ask when more than one fits), then use `get_wages(soc, state)` or `get_wages(soc, area_code)` (the `cbsa` from `resolve_institution`; if it is null the institution is outside any metropolitan area, so use `search_metros` for its state's nonmetropolitan area). `get_occupation_outlook` carries only the national median wage.
+
+6. For the federal earnings test ("which of our programs are at risk of losing Direct Loans", "earnings accountability", "do no harm" test), use `screen_earnings_test(unitid)`. Use its four-year earnings, not the one-year figures from `get_program_outcomes`, which the rule does not use.
 
 ## Rules for answers
 1. **Never reduce alignment to a score, ratio or "gap".** Show the awards, the occupation table and the two openings totals, and say what each does and does not mean.
@@ -34,6 +36,11 @@ description: Use for questions about what workers in an occupation earn in a sta
 17. A Scorecard earnings figure (median one year after completion, recent completers) and a BLS wage (all employed workers, one survey year) are different measures. If you set them side by side, name both years and populations and give no reason for the gap, such as early-career pay.
 18. Lead with the figures and what they cover. Projected openings and growth are projections of jobs, not demand for one institution's graduates; do not open with "the data points to demand".
 19. **`get_wages` figures are OEWS estimates for all workers in the occupation** (the latest May release BLS publishes; the response's `as_of` names it), not for graduates, and employment excludes the self-employed. Say the area, the occupation, the release year and the relative standard error when the employment estimate is small. A wage marked `top_coded` is a floor ("at least"). A null is BLS withholding a value, not zero. Do not call a metro "typical" for an institution's graduates, and do not compare an OEWS wage with a Scorecard earnings figure as if they measured the same people (rule 17).
+
+20. **The earnings test screen is a preview.** Say in the first sentence that it is ED's preview data and not ED's determination. Say a program is "below the benchmark in the preview data", never that it is failing, will fail or is low-earning: those are ED's formal categories.
+21. **No data is never a pass.** Always give the number of programs with no data beside the number below the benchmark, and say that they may still be tested when ED combines more years of graduates.
+22. The preview cannot show two of any three years, and it groups 6-digit programs under a 4-digit CIP. Quote any row's `notes` (the tipped-occupation delay, the graduate exemption) as "may", not as settled.
+23. If asked about the institution-level test, quote `rule_context.institution_test` and say these tools do not calculate it.
 
 ## Rules that apply to every answer
 - **Open with what the figures are, not a conclusion.** The first sentence says what was found and carries the main caveat (the years covered, what is missing). Do not open with a verdict in either direction ("fine", "not a concern", "never lost", "cleaner", "points to demand", "not high-crime").

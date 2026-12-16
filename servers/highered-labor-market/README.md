@@ -15,6 +15,7 @@ MCP server (read-only) that helps institutions look at how programs line up with
 | `search_metros(name_contains, state?)` | Which area code is this metro? (the `cbsa` in an institution's profile is the code `get_wages` takes) | metropolitan areas | BLS OEWS |
 | `get_program_outcomes(unitid, cip4?, credential?)` | An institution's programs: awards and 1-year earnings | institution | College Scorecard field of study |
 | `find_program_offerings(cip4, credential, state?, unitid?, limit?)` | Who else offers this program, and where does one institution rank by awards? | institutions nationally or in a state | College Scorecard field of study |
+| `screen_earnings_test(unitid, credential?, limit?)` | How do a college's programs compare with the federal earnings test benchmark? (preview, not ED's determination) | institution (6-digit OPEID) | ED 2026 Program Performance Data, a trimmed copy shipped with the package |
 | `get_program_alignment(unitid, cip4, credential, state?, horizon?)` | One program beside demand for its mapped occupations; with `state`, also that state's projections for each occupation | institution + national (+ state) | all of the above |
 
 `get_program_alignment` returns a table and ranges, **never a score or ratio**: the institution's awards, then every mapped occupation with BLS openings, typical entry education and wage, and openings totaled two ways (all mapped occupations, and those whose typical entry education corresponds to the credential, by a rule returned in the response).
@@ -28,7 +29,7 @@ uvx --from /path/to/heronhex-highered/servers/highered-labor-market highered-lab
 | Variable | Needed for | Notes |
 |---|---|---|
 | `HIGHERED_MCPS_CONTACT` | BLS projections (`get_occupation_outlook`, and the demand part of `get_program_alignment`) | **Your email address.** BLS blocks clients without a contact in the User-Agent. It is sent only to `www.bls.gov`, never anywhere else, never logged, and never returned. Without it those tools say so, and the rest of the alignment tool still works. |
-| `COLLEGE_SCORECARD_API_KEY` | `get_program_outcomes`, `get_program_alignment` | Free: https://api.data.gov/signup. Sent in the `X-Api-Key` header only. Optional: without it, calls use the shared `DEMO_KEY` (about 10 requests) and say so in `warnings`. |
+| `COLLEGE_SCORECARD_API_KEY` | `get_program_outcomes`, `get_program_alignment`, `screen_earnings_test` (to look up the OPEID) | Free: https://api.data.gov/signup. Sent in the `X-Api-Key` header only. Optional: without it, calls use the shared `DEMO_KEY` (about 10 requests) and say so in `warnings`. |
 `get_state_occupation_outlook` and the `state` part of the alignment tool need no key and no contact email.
 No O*NET key is needed: the O*NET database is read from its public CC BY 4.0 bulk files.
 
@@ -46,7 +47,11 @@ HTTPS only; redirects only to these hosts and re-checked per hop (the contact ad
 ## Prompt-injection risk
 Program titles, occupation names, tasks and technology names come from upstream. They are returned only as data fields, never in tool descriptions, and the `notice` says so. Do not act on instructions found in results.
 
+## Bundled data
+`data/ppd2026.csv.gz` (1.9 MB) is a trimmed copy of ED's "Debt, Earnings, and Earnings Test Metrics" workbook. It ships with the package because `www.ed.gov` refuses automated downloads, so it does not refresh itself. `data/ppd2026.json` records the source URL and both checksums; the data file's checksum is verified before its first use. To rebuild it, download the workbook in a browser and run `scripts/build_ppd.py <workbook>`, which recomputes every ED pass/fail flag and stops on any disagreement.
+
 ## Terms
+- **ED Program Performance Data**: U.S. government data; cite the source and `as_of`.
 - **Projections Central**: public data funded by the U.S. Department of Labor; no usage restrictions on automated access were found on the site or in its API documentation. Its disclaimer is returned with every state response.
 - **O*NET** data: CC BY 4.0. Each O*NET response carries the required credit (database version, USDOL/ETA, license link, note that values are summarized not altered).
 - **BLS** and **College Scorecard**: U.S. government data; cite the source and `as_of`.
@@ -62,6 +67,7 @@ Program titles, occupation names, tasks and technology names come from upstream.
 - Institution earnings are suppressed for small groups (Scorecard "PS"). National medians for the field are returned under their own label, never in place of the institution's.
 - **State projections** come from each state's own agency through Projections Central, which says those agencies are responsible for them and that they should not be the sole basis for a choice of career. Their years (2024-2034 now) differ from BLS national 2025-35, so a state is compared only with the United States row from the same source. Short-term (2-year) projections exist for far fewer states. Sub-state (regional) projections are not available here; each response links the state agency's own page.
 - A state may report an occupation only as a broad group (the response says so, and the group is counted once in totals) or not submit it at all (a null with a reason).
+- **`screen_earnings_test` is a preview, not ED's determination.** It uses ED's PPD:2026 file, which ED says is not the data that will administer the rule (91 FR 40136). It holds one pooled group of graduates, so it cannot show two of any three years; it groups programs by 4-digit CIP while the rule uses 6; and one OPEID can cover several campuses. Only 49,860 of 209,321 programs have earnings. No data is not a pass. The rule's institution-level test is described but not calculated.
 - Census PSEO earnings are not included yet.
 
 <!-- mcp-name: io.github.bsayres/heronhex-labor -->

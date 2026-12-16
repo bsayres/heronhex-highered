@@ -48,6 +48,14 @@
 | The BLS contact address leaking to a second host | The address is attached only to `www.bls.gov` per hop; a test checks it is absent from every Projections Central request |
 | Misleading comparison of state and national numbers from different years | Each row carries its own years; the same-source United States row is returned for comparison; warnings and the SKILL forbid mixing with BLS 2025-35 |
 
+## Additions for the earnings test preview (highered-labor-market)
+| Risk | Control |
+|---|---|
+| A data file shipped in the package is altered or corrupted | SHA-256 in the manifest, verified before first use; a mismatch is an error, never a partial answer (tested). This catches damage, not an attacker who can replace both files; that is the package's own integrity |
+| A hostile or changed workbook at build time | Built by the owner, offline, from a file with a known SHA-256; unknown files are refused unless `--new-release` is passed; columns, codes, levels and duplicate keys are checked; ED's flag is recomputed and any disagreement stops the build |
+| `www.ed.gov` refuses automated requests | Not worked around: the server has no `www.ed.gov` access, the owner downloads the file by hand, and no host is added to the allowlist |
+| A preview result read as ED's determination | Every response says it is not; results avoid the rule's formal category names; missing data is worded as "may still be tested"; counts are null, not zero, when nothing matched |
+
 ## Additions for highered-accreditation (Milestone 6)
 | Risk | Control |
 |---|---|

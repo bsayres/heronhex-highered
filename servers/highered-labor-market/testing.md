@@ -20,6 +20,13 @@ Passed 2026-10-31 (9 s, cold cache): 51.3801 maps to nursing instructors and reg
 ## Found while testing
 - Python's `$` matches before a trailing newline, so `a@example.org\n` passed the contact-address pattern (a header-injection shape). All `re.compile` patterns in all four servers now end with `\Z`; the contact check has a regression case and the institutions server a trailing-newline case. Pydantic input patterns were already strict.
 
+## Earnings test preview (2026-12-15)
+- **Build**: the script recomputed ED's flag (`md_earn_wne_p4` below `ge_earn_test_bm_algn`) for all 49,860 programs with earnings and agreed on every one; 2,880 are below. 209,321 programs, 5,096 OPEIDs, no duplicate keys.
+- **Independent check**: the live tool was compared with the raw workbook by a script that imports nothing from the package. All 163 programs at the three test colleges matched on earnings, benchmark, count, gap and result.
+- **Tests**: below, above, equal and missing; order; counts unaffected by `limit`; empty filter, missing college and missing OPEID give null counts, never zeros; tipped and graduate notes; altered or missing bundled file refused; malformed input rejected before any request. Seven deliberate breakages are each caught.
+- **Memory**: ten screens in one process added about 3 MB and took about 40 ms each.
+- **Not verified**: the completer years, tax year and dollar year. ED's technical appendix and codebook refuse automated downloads.
+
 ## Source behavior reported (not worked around)
 1. `www.bls.gov` and `download.bls.gov` return 403 to clients without a contact email in the User-Agent. With one, `robots.txt`, the projections workbook and the LABSTAT listing return 200 (tested 2026-10-31 with an address the owner supplied for testing). BLS's own wording of this requirement was not found; confirm with BLS (a draft message is in PLAN.md).
 2. Urban's IPEDS completions endpoint uses award-level codes (4, 7, 8, 9, 22, 23, 30, 31 in 2023) that do not match older IPEDS coding, and no codebook was reachable. The first stage therefore uses Scorecard's labeled credential levels and award counts instead.

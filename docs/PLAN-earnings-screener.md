@@ -31,7 +31,7 @@ ED's 2026 Program Performance Data (PPD:2026), "Debt, Earnings, and Earnings Tes
 
 ## 3. Approaches
 
-1. **Bundle a trimmed copy of ED's file (recommended).** ED's earnings and ED's benchmarks, on the same basis. About 1.4 MB compressed, against a 52 MB workbook. Cost: a manual refresh, and the first dataset this project ships inside a package.
+1. **Bundle a trimmed copy of ED's file (recommended).** ED's earnings and ED's benchmarks, on the same basis. About 1.9 MB compressed, against a 52 MB workbook. Cost: a manual refresh, and the first dataset this project ships inside a package.
 2. **Scorecard four-year earnings with Census benchmarks.** Refreshes automatically, but recreates ED's method, and the years and dollar adjustments may not match.
 3. **Download at run time, like our other bulk files.** Ruled out: ed.gov blocks it.
 
