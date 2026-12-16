@@ -316,16 +316,22 @@ GRADUATE_NOTE = "ED had no same-state, same-field benchmark for this program. Th
 PREVIEW_WARNINGS = [
     "This is ED's preview data, not ED's determination. ED says it is not the data that will be used to administer the rule.",
     "The preview is one pooled group of graduates, so it cannot show whether a program would miss the benchmark in two of any three consecutive years.",
-    "The preview groups programs by 4-digit CIP code and credential level; the rule tests each six-digit CIP program separately.",
+    ("The preview groups programs by 4-digit CIP code and credential level. The rule starts with each six-digit CIP program, adding earlier years when there are fewer than 30 graduates, "
+    "and then pools programs in the same 4-digit CIP and credential level if there are still too few."),
+    ("Not every program listed will be tested. ED expects about 61,900 of the 209,321 programs in this file to be subject to the rule, leaving out, for example, programs with no recent "
+    "federal loans and programs too small even after pooling. The file does not mark which ones."),
+    "The first official test starts with newer graduates (2020-21, with earnings from 2025), so results can differ from this preview.",
     "The medians include statistical noise the IRS adds for privacy, so a small gap in either direction is not a reliable sign of the result.",
     "The file identifies colleges by 6-digit OPEID, which can cover several campuses, so a row may combine campuses and carry the main campus's name.",
 ]
 RULE_CONTEXT = {
     "program_test": "A program whose graduates' median earnings are below its benchmark in two of any three consecutive award years for which the measure is calculated loses Direct Loan eligibility.",
     "institution_test": "At least half of a college's Title IV recipients and at least half of its Title IV funds must not come from low-earning outcome programs (ED's formal category). "
-                        "Missing this in two of any three consecutive award years means provisional status, and those programs lose all Title IV aid. This is not calculated here.",
+                        "Missing this in two of any three consecutive award years means provisional status, and those programs lose all Title IV aid. Exceptions: the college does not participate in Direct Loans and "
+                        "has not for the five most recently completed award years; or, within 120 days of ED's finding that a program failed and before it is a low-earning outcome program, the college and ED agree "
+                        "to block Direct Loan borrowing in it for at least five years. The college can appeal. This is not calculated here.",
     "effective": "The rule generally takes effect July 1, 2027.",
-    "citation": "91 FR 40136 (July 1, 2026); 34 CFR 668.16(t), 668.402, 668.602 and 668.603",
+    "citation": "91 FR 40136 (July 1, 2026); 34 CFR 668.2, 668.14(h), 668.16(t), 668.402, 668.602 and 668.603",
     "citation_url": "https://www.govinfo.gov/content/pkg/FR-2026-07-01/html/2026-13286.htm",
 }
 
@@ -374,7 +380,10 @@ async def screen_earnings_test(unitid: UnitId, credential: Credential | None = N
     if tally["no_data"]:
         reach = f"{tally['no_data']} of {len(rows)} programs"
         warnings.append(f"{reach} have no earnings in the file. {NO_DATA_NOTE}")
-        nulls.append({"field": "median_earnings_4yr", "kind": "suppressed", "reason": f"Missing for {reach}: usually withheld for privacy because few graduates could be counted. Not a pass."})
+        nulls.append({"field": "median_earnings_4yr", "kind": "not_reported", "reason": f"Missing for {reach}, so their graduate count and gap are missing too. ED's file gives no reason; common ones are too few graduates to publish, or none in those years. Not a pass."})
+    unbenched = sum(1 for r in rows if r["benchmark"] is None)
+    if unbenched:
+        nulls.append({"field": "benchmark", "kind": "not_reported", "reason": f"ED's file gives no benchmark for {unbenched} of {len(rows)} programs."})
     shown = rows[:limit]
     if len(rows) > len(shown):
         warnings.append(f"{len(shown)} of {len(rows)} programs are shown; the counts cover all of them. Filter by credential or raise `limit` (max 100).")

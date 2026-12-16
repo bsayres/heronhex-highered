@@ -211,7 +211,7 @@ async def test_all_no_data_is_not_an_all_clear(screen):
     r = await screen([program(5200, None), program(1100, None)])
     assert NO_DATA in r["warnings"][0] and "2 of 2" in r["warnings"][0]
     n = [x for x in r["nulls"] if x["field"] == "median_earnings_4yr"]
-    assert n[0]["kind"] == "suppressed" and "2 of 2" in n[0]["reason"]
+    assert n[0]["kind"] == "not_reported" and "2 of 2" in n[0]["reason"]
 
 
 async def test_tipped_note_marks_only_fields_on_the_delay_list(screen):
@@ -292,3 +292,31 @@ async def test_the_graduates_years_and_dollars_are_stated(screen):
     assert "2017-18 and 2018-19" in r["as_of"] and "2022 and 2023" in r["as_of"] and "2024 dollars" in r["as_of"]
     assert "Title IV" in r["data"]["population"] and "57" in r["data"]["population"]
     assert any("statistical noise" in w for w in r["warnings"])
+
+
+async def test_the_institution_test_names_its_exceptions_and_appeal(screen):
+    c = (await screen(MIX))["data"]["rule_context"]
+    t = c["institution_test"]
+    assert "five most recently completed award years" in t and "at least five years" in t and "appeal" in t and "668.14(h)" in c["citation"]
+
+
+async def test_small_program_pooling_is_stated(screen):
+    w = " ".join((await screen(MIX))["warnings"])
+    assert "fewer than 30" in w and "same 4-digit CIP" in w and "separately" not in w
+
+
+async def test_coverage_and_newer_graduates_are_stated(screen):
+    w = " ".join((await screen(MIX))["warnings"])
+    assert "61,900 of the 209,321" in w and "does not mark" in w and "2020-21" in w
+
+
+async def test_a_missing_benchmark_is_a_null_with_a_reason(screen):
+    r = await screen([program(5200, None, "Undergrad Certificate", ge_earn_test_bm_algn=None, which_test_cip2_wageb="Not Listed in Section 84001"), program(1100, 45000)])
+    n = {x["field"]: x for x in r["nulls"]}
+    assert n["benchmark"]["kind"] == "not_reported" and "1 of 2" in n["benchmark"]["reason"]
+    assert "benchmark" not in {x["field"] for x in (await screen(MIX))["nulls"]}
+
+
+async def test_the_reason_for_missing_earnings_is_not_claimed(screen):
+    n = next(x for x in (await screen(MIX))["nulls"] if x["field"] == "median_earnings_4yr")
+    assert n["kind"] == "not_reported" and "gives no reason" in n["reason"] and "gap" in n["reason"] and "Not a pass" in n["reason"]
