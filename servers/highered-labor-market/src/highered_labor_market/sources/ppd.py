@@ -15,7 +15,10 @@ DIR = Path(__file__).resolve().parent.parent / "data"
 DATA_NAME, META_NAME = "ppd2026.csv.gz", "ppd2026.json"
 COLUMNS = ["opeid6", "name", "cip4", "program", "credential_level", "completers", "median", "benchmark", "benchmark_type", "no_state_field_benchmark"]
 SOURCE = "2026 Program Performance Data (PPD:2026), debt, earnings and earnings test metrics (U.S. Department of Education)"
-AS_OF = "PPD:2026, January 2026 release"
+# From ED's own description of this data in the final rule, 91 FR 40136, footnote 57.
+AS_OF = "PPD:2026 (January 2026 release): 2017-18 and 2018-19 graduates, earnings in calendar years 2022 and 2023, in 2024 dollars"
+POPULATION = ("Title IV recipients who completed the program, were working and were not enrolled when earnings were measured, the fourth year after completion. "
+              "Two award years are pooled (91 FR 40136, footnote 57).")
 _meta: dict | None = None
 
 

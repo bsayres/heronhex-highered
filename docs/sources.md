@@ -262,4 +262,4 @@ Top level: `.github/workflows` (21 files incl. `publish-pypi.yml`), `badges`, `d
 - One row per 6-digit OPEID, 4-digit CIP and credential level. Columns used: `count_wne_p4`, `md_earn_wne_p4`, `ge_earn_test_bm_algn` (benchmark), `mstr_obbb_fail_cip2_wageb` (flag), `which_test_cip2_wageb` (benchmark type).
 - `earn_bnchmrk_cip2_wageb` and `fail_obbb_cip2_wageb` leave out certificates ("Not Listed in Section 84001"). Every certificate benchmark equals the state or national high school median in the same row.
 - Rule: 91 FR 40136 (July 1, 2026). Delay list: Table 5.22, page 40236. ED says PPD:2026 is not the dataset that will administer the rule.
-- **Not confirmed**: completer years, tax year and dollar year, pending ED's technical appendix and codebook.
+- Cohort (91 FR 40136, footnote 57): Title IV completers of 2017-18 and 2018-19, earnings in calendar years 2022 and 2023, 2024 dollars (CPI-U), IRS statistical noise included. Benchmarks use 2023 ACS 5-year estimates. ED's technical appendix and codebook were not read.

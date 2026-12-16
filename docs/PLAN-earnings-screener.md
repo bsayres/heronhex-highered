@@ -1,6 +1,6 @@
 # Plan: earnings test screener
 
-Status: **design approved by the owner, 2026-12-15. Nothing is built yet.**
+Status: **built on branch `earnings-screener`, 2026-12-15. Not released.**
 
 ## 1. Intent
 
@@ -27,7 +27,7 @@ ED's 2026 Program Performance Data (PPD:2026), "Debt, Earnings, and Earnings Tes
 
 **Access:** `www.ed.gov` blocks automated requests (HTTP 403), so neither the server nor the weekly build can fetch this file. We do not work around the block.
 
-**Not yet confirmed from ED:** the completer years, tax year and dollar year. Secondary sources say 2017-18 and 2018-19 completers, tax year 2023, 2024 dollars. ED's technical appendix and codebook are also on `www.ed.gov` and must be downloaded by hand. These must be confirmed before release because every response states them.
+**Cohort, confirmed from the final rule (footnote 57):** Title IV completers of 2017-18 and 2018-19, earnings in calendar years 2022 and 2023, in 2024 dollars, with statistical noise added by the IRS.
 
 ## 3. Approaches
 

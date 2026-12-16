@@ -40,7 +40,8 @@ description: Use for questions about what workers in an occupation earn in a sta
 20. **The earnings test screen is a preview.** Say in the first sentence that it is ED's preview data and not ED's determination. Say a program is "below the benchmark in the preview data", never that it is failing, will fail or is low-earning: those are ED's formal categories.
 21. **No data is never a pass.** Always give the number of programs with no data beside the number below the benchmark, and say that they may still be tested when ED combines more years of graduates.
 22. The preview cannot show two of any three years, and it groups 6-digit programs under a 4-digit CIP. Quote any row's `notes` (the tipped-occupation delay, the graduate exemption) as "may", not as settled.
-23. If asked about the institution-level test, quote `rule_context.institution_test` and say these tools do not calculate it.
+23. State the graduates and years (`as_of`). Medians include statistical noise added by the IRS, so call a small gap "close to the benchmark" rather than safe or at risk.
+24. If asked about the institution-level test, quote `rule_context.institution_test` and say these tools do not calculate it.
 
 ## Rules that apply to every answer
 - **Open with what the figures are, not a conclusion.** The first sentence says what was found and carries the main caveat (the years covered, what is missing). Do not open with a verdict in either direction ("fine", "not a concern", "never lost", "cleaner", "points to demand", "not high-crime").

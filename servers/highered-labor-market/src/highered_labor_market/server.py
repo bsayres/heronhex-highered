@@ -317,6 +317,7 @@ PREVIEW_WARNINGS = [
     "This is ED's preview data, not ED's determination. ED says it is not the data that will be used to administer the rule.",
     "The preview is one pooled group of graduates, so it cannot show whether a program would miss the benchmark in two of any three consecutive years.",
     "The preview groups programs by 4-digit CIP code and credential level; the rule tests each six-digit CIP program separately.",
+    "The medians include statistical noise the IRS adds for privacy, so a small gap in either direction is not a reliable sign of the result.",
     "The file identifies colleges by 6-digit OPEID, which can cover several campuses, so a row may combine campuses and carry the main campus's name.",
 ]
 RULE_CONTEXT = {
@@ -380,7 +381,7 @@ async def screen_earnings_test(unitid: UnitId, credential: Credential | None = N
     warnings += PREVIEW_WARNINGS + ([scorecard.DEMO_NOTE] if scorecard.using_demo_key() else [])
     cols = ["cip4", "program", "credential_level", "credential", "completers_counted", "median_earnings_4yr", "benchmark", "benchmark_type", "gap_dollars", "gap_percent", "preview_result", "notes"]
     data = {"unitid": unitid, "name": school["name"], "name_in_ed_file": found[0]["name"] if found else None, "opeid6": school["opeid6"],
-            "counts": {"programs": len(rows), **tally} if rows else None, "units": "US dollars; gap = median earnings minus benchmark", "columns": cols,
+            "counts": {"programs": len(rows), **tally} if rows else None, "population": ppd.POPULATION, "units": "2024 US dollars; gap = median earnings minus benchmark", "columns": cols,
             "rows": [[r[c] for c in cols] for r in shown], "rule_context": RULE_CONTEXT}
     return envelope([source_entry(ppd.SOURCE, meta["source_url"], ppd.AS_OF, f"{meta['built']}T00:00:00+00:00", file_sha256=meta["source_sha256"], bundled_copy=True),
                      source_entry("College Scorecard (6-digit OPEID lookup)", url, "latest release", now())], data, nulls, warnings)

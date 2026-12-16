@@ -285,3 +285,10 @@ async def test_bad_screen_inputs_rejected_before_network(upstream, args):
     with pytest.raises(ToolError):
         await server.mcp.call_tool("screen_earnings_test", args)
     assert not upstream.requests
+
+
+async def test_the_graduates_years_and_dollars_are_stated(screen):
+    r = await screen(MIX)
+    assert "2017-18 and 2018-19" in r["as_of"] and "2022 and 2023" in r["as_of"] and "2024 dollars" in r["as_of"]
+    assert "Title IV" in r["data"]["population"] and "57" in r["data"]["population"]
+    assert any("statistical noise" in w for w in r["warnings"])
