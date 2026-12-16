@@ -37,7 +37,7 @@ dev = [
 
 [tool.uv]
 # Rebuild when source files change (uv's default only watches pyproject.toml, so a local `uvx --from <path>` would run a stale build).
-cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "src/**/*.gz" }, { file = "src/**/*.json" }]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/highered_labor_market"]
