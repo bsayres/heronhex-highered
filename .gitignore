@@ -12,3 +12,6 @@ dist/
 
 # Working notes that name test institutions; kept locally only
 docs/internal/
+
+# Large upstream originals the owner downloads by hand; only trimmed copies are committed
+datafiles/
