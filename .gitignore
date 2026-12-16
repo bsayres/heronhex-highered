@@ -15,3 +15,7 @@ docs/internal/
 
 # Large upstream originals the owner downloads by hand; only trimmed copies are committed
 datafiles/
+
+# iCloud Drive conflict copies ("name 2.py", "folder 2"): never commit them
+*\ [2-9]
+*\ [2-9].*
