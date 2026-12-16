@@ -82,13 +82,13 @@ async def test_a_finance_year_that_misses_the_deadline_is_a_null_and_the_rest_ar
 
     monkeypatch.setattr(urban, "finance", slow)
     r = await s.get_financial_snapshot("999001", years=3)
-    assert [row[0] for row in r["data"]["history"]["rows"]] == [2021, 2023]
-    n = next(n for n in r["nulls"] if n["field"] == "FY2022")
+    assert [row[0] for row in r["data"]["history"]["rows"]] == [2022, 2024]
+    n = next(n for n in r["nulls"] if n["field"] == "FY2023")
     assert n["kind"] == "source_unavailable" and "time limit" in n["reason"] and any("missing" in w for w in r["warnings"])
     await asyncio.sleep(0.6)  # the late year finishes and is cached
     monkeypatch.setattr(urban, "finance", real)
     later = await s.get_financial_snapshot("999001", years=3)
-    assert [row[0] for row in later["data"]["history"]["rows"]] == [2021, 2022, 2023]
+    assert [row[0] for row in later["data"]["history"]["rows"]] == [2022, 2023, 2024]
 
 
 async def test_first_call_for_the_national_directory_answers_inside_the_deadline_and_finishes_later(upstream, monkeypatch):

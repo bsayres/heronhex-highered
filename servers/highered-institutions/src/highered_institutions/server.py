@@ -488,11 +488,16 @@ def _finance_figures(row: dict) -> tuple[str | None, str | None, dict]:
     return basis, net_field, figures
 
 
+def _fiscal_year(ends: int) -> str:
+    """IPEDS names a fiscal year for the year it ends: fiscal year 2024 is 2023-24."""
+    return f"{ends - 1}-{ends % 100:02d}"
+
+
 @mcp.tool(title="Financial snapshot", annotations={"title": "Financial snapshot", "readOnlyHint": True})
 async def get_financial_snapshot(unitid: UnitId, years: Annotated[int, Field(ge=1, le=10)] = 1) -> dict:
     """Headline finances for one institution from IPEDS finance surveys, as reported, in dollars. Covers public institutions
     too (unlike FSA composite scores). Values are never scored or estimated. `years` > 1 adds a year-by-year history ending at
-    the latest published year. One year's surplus or deficit is not a trend, so the history is the basis for any comparison over time.
+    the latest published year. `year` is the IPEDS fiscal year, named for the year it ends (2024 is 2023-24). One year's surplus or deficit is not a trend, so the history is the basis for any comparison over time.
 
     Institutions report on GASB-style (net position) or FASB-style (net assets) statements, whichever they use (public
     institutions may use either); the two are not directly comparable and the response names which one was reported.
@@ -508,19 +513,20 @@ async def get_financial_snapshot(unitid: UnitId, years: Annotated[int, Field(ge=
     except UpstreamError as e:
         raise _fail(e) from None
     nulls, warnings, history, first_url = [], [], [], None
-    data: dict = {"unitid": unitid, "name": r["inst_name"], "year": latest, "units": "US dollars (est_fte is a count)", "figures": None}
+    data: dict = {"unitid": unitid, "name": r["inst_name"], "year": latest + 1, "fiscal_year": _fiscal_year(latest + 1), "units": "US dollars (est_fte is a count)", "figures": None}
     span = list(range(latest, latest - years, -1))
     got, errs, late = await bounded.run({y: (f"urban-finance-{unitid}-{y}.json", lambda y=y: urban.finance(guard(), unitid, y)) for y in span})
     for year in span:
+        fy = year + 1  # Urban files a fiscal year under the year it starts; IPEDS names it for the year it ends
         if year in late or year in errs:
-            nulls.append({"field": f"FY{year}", "kind": "source_unavailable", "reason": (
+            nulls.append({"field": f"FY{fy}", "kind": "source_unavailable", "reason": (
                 "The IPEDS finance request for this year did not finish within the time limit; it keeps loading in the background, so asking again shortly should return it."
                 if year in late else "The IPEDS finance request for this year failed.")})
             continue
         row, url = got[year]
         first_url = first_url or url
         if row is None:
-            nulls.append({"field": f"FY{year}", "kind": "not_found", "reason": f"No IPEDS finance record for this UNITID in {year}. Some institutions report through a parent, or did not file."})
+            nulls.append({"field": f"FY{fy}", "kind": "not_found", "reason": f"No IPEDS finance record for this UNITID in fiscal year {fy} ({_fiscal_year(fy)}). Some institutions report through a parent, or did not file."})
             continue
         basis, net_field, figures = _finance_figures(row)
         if year == latest:
@@ -529,7 +535,7 @@ async def get_financial_snapshot(unitid: UnitId, years: Annotated[int, Field(ge=
             for k, v in figures.items():
                 if v is None:
                     nulls.append({"field": k, "kind": "not_reported", "reason": "Not reported on this institution's finance form."})
-        history.append([year, basis, figures["rev_total_current"], figures["exp_total_current"], figures["revenues_minus_expenses"],
+        history.append([fy, basis, figures["rev_total_current"], figures["exp_total_current"], figures["revenues_minus_expenses"],
                         figures["net_position_or_net_assets_end"], figures["rev_appropriations_state"], figures["rev_tuition_fees_net"],
                         figures["rev_capital_approps"], figures["est_fte"]])
     if late or errs:
@@ -549,9 +555,14 @@ async def get_financial_snapshot(unitid: UnitId, years: Annotated[int, Field(ge=
         warnings.append("GASB-style and FASB-style figures are not directly comparable; compare like with like. The latest published IPEDS finance year lags the present.")
         warnings.append("Capital appropriations (capital_appropriations / rev_capital_approps) may or may not be inside total revenues depending on the filer and year; "
                         "they are returned as reported, not netted out.")
+    warnings.append(f"Years are IPEDS fiscal years, named for the year they end: fiscal year {latest + 1} is {_fiscal_year(latest + 1)}. The exact end date depends on the college; June 30 is common. "
+                    f"The Urban Institute, whose copy of the data is used here, files it under {latest}.")
     if not history:
         nulls.append({"field": "figures", "kind": "source_unavailable", "reason": "No IPEDS finance data could be retrieved for this institution."})
-    entry = source_entry(urban.SOURCE, first_url or urban.BASE, f"IPEDS finance surveys {latest - years + 1}-{latest}" if years > 1 else f"IPEDS finance survey {latest}", now())
+    first, last = latest - years + 2, latest + 1
+    as_of = (f"IPEDS finance, fiscal years {first} to {last} ({_fiscal_year(first)} to {_fiscal_year(last)})" if years > 1
+             else f"IPEDS finance, fiscal year {last} ({_fiscal_year(last)})")
+    entry = source_entry(urban.SOURCE, first_url or urban.BASE, as_of, now())
     return envelope([entry], data, nulls, warnings)
 
 
@@ -603,7 +614,7 @@ async def compare_institutions(unitids: Annotated[list[UnitId], Field(min_length
             take(fin, uid)
             f = fin["data"]["figures"]
             if f is not None:
-                row["finance"] = {"year": fin["data"]["year"], "basis": fin["data"]["reported_basis"], "total_revenues": f["rev_total_current"],
+                row["finance"] = {"year": fin["data"]["year"], "fiscal_year": fin["data"]["fiscal_year"], "basis": fin["data"]["reported_basis"], "total_revenues": f["rev_total_current"],
                                   "total_expenses": f["exp_total_current"], "state_appropriations": f["rev_appropriations_state"],
                                   "net_tuition_and_fees": f["rev_tuition_fees_net"], "est_fte": f["est_fte"]}
         except (ToolError, UpstreamError) as e:

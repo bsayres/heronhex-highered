@@ -318,7 +318,7 @@ function kpis(){
   var ser=arr((D.enrollment||{}).series).filter(function(p){return p.value!==null&&p.value!==undefined}).sort(function(a,b){return a.year-b.year});
   if(ser.length){var l=ser[ser.length-1],f=ser[0];out.push({l:"Fall enrollment "+l.year,v:num(l.value),n:ser.length>1?("From "+num(f.value)+" in "+f.year+" ("+(l.value-f.value>=0?"+":"")+num(l.value-f.value)+")"):""})}
   var fin=arr(D.finance).filter(function(r){return r.revenue!==null&&r.revenue!==undefined}).sort(function(a,b){return a.year-b.year});
-  if(fin.length){var z=fin[fin.length-1];out.push({l:"Revenues "+z.year,v:usd(z.revenue),n:z.expenses!==null&&z.expenses!==undefined?("Expenses "+usd(z.expenses)):""})}
+  if(fin.length){var z=fin[fin.length-1];out.push({l:"Revenues FY"+z.year,v:usd(z.revenue),n:z.expenses!==null&&z.expenses!==undefined?("Expenses "+usd(z.expenses)):""})}
   var h=(D.risk||{}).hcm;out.push({l:"Heightened Cash Monitoring",v:h?(h.listed?"Listed":"Not listed"):"No data",n:h&&h.as_of?"List as of "+h.as_of:""});
   var au=arr((D.risk||{}).audits).slice().sort(function(a,b){return a.fy_end<b.fy_end?-1:1});
   if(au.length){var la=au[au.length-1];out.push({l:"Latest audit findings",v:num(la.finding_count),n:"FY ending "+la.fy_end})}

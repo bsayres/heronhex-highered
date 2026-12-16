@@ -128,7 +128,8 @@ FINANCE_FIELDS = [
 
 
 async def latest_finance_year(guard: Guard, directory_year: int) -> int:
-    """Newest year with finance data (published later than the directory)."""
+    """Newest year with finance data (published later than the directory), in Urban's numbering: the year the fiscal year starts.
+    Urban 2022 is NCES's file F2223, which NCES calls fiscal year 2023."""
     async def fetch():
         for year in range(directory_year, directory_year - 4, -1):
             try:

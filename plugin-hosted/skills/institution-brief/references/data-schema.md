@@ -10,7 +10,7 @@ Replace only the JSON inside `<script id="brief-data" type="application/json">`.
     "series": [{"year": 2015, "value": 2257}],
     "peers": [{"unitid": "", "name": "", "series": [{"year": 2015, "value": 0}]}]
   },
-  "finance": [{"year": 2023, "revenue": 0, "expenses": 0, "state_appropriations": 0, "net_tuition": 0}],
+  "finance": [{"year": 2024, "revenue": 0, "expenses": 0, "state_appropriations": 0, "net_tuition": 0}],
   "risk": {
     "hcm": {"listed": false, "as_of": "YYYY-MM-DD"},
     "composite": [{"year": "2020-21", "score": 0.0}],
@@ -36,7 +36,7 @@ Replace only the JSON inside `<script id="brief-data" type="application/json">`.
 | `institution.*` | `get_institution_profile`: `name`, `city`, `state`, `control`, `identifiers.unitid` |
 | `enrollment.series` | `get_enrollment_trend`: `rows` of `[year, enrollment_fall, full_time, part_time]`; `value` is `enrollment_fall` |
 | `enrollment.peers[*].series` | `compare_peers`: `rows` of `[unitid, name, year, enrollment_fall, full_time, part_time, is_target]`; group the rows where `is_target` is false by `unitid`; `value` is `enrollment_fall` |
-| `finance` | `get_financial_snapshot(years>=2)`: `history.rows` with columns `year`, `total_revenues`→`revenue`, `total_expenses`→`expenses`, `state_appropriations`, `net_tuition_and_fees`→`net_tuition` |
+| `finance` | `get_financial_snapshot(years>=2)`: `history.rows` with columns `year` (the fiscal year, named for the year it ends), `total_revenues`→`revenue`, `total_expenses`→`expenses`, `state_appropriations`, `net_tuition_and_fees`→`net_tuition` |
 | `risk.hcm` | `get_title_iv_status`: `heightened_cash_monitoring.listed`, `.as_of` |
 | `risk.composite`, `risk.cdr` | `get_title_iv_status`: `financial_responsibility`, `cohort_default_rates`; if null, leave the arrays empty and add a `gaps` entry with the tool's reason |
 | `risk.audits` | `get_audit_findings`: per audit `fy_end`, `finding_count`, `filing_timeline.months_from_fy_end_to_submission`; per finding `reference_number`→`ref`, `compliance_requirement_labels` joined→`requirement`, `program.name`→`program`, `material_weakness`, `questioned_costs` |
