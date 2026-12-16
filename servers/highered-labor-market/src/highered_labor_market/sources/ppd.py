@@ -15,6 +15,7 @@ DIR = Path(__file__).resolve().parent.parent / "data"
 DATA_NAME, META_NAME = "ppd2026.csv.gz", "ppd2026.json"
 COLUMNS = ["opeid6", "name", "cip4", "program", "credential_level", "completers", "median", "benchmark", "benchmark_type", "no_state_field_benchmark"]
 SOURCE = "2026 Program Performance Data (PPD:2026), debt, earnings and earnings test metrics (U.S. Department of Education)"
+AS_OF = "PPD:2026, January 2026 release"
 _meta: dict | None = None
 
 

@@ -1,5 +1,6 @@
 """College Scorecard field-of-study (program-level) data via the schools endpoint. Key in the X-Api-Key header only."""
 import os
+import re
 
 from ..http import Guard, UpstreamError
 
@@ -50,6 +51,18 @@ async def fetch(guard: Guard, unitid: str) -> tuple[dict | None, str]:
     r = results[0]
     progs = [x for p in (r.get(P) or []) if (x := _program(p))]
     return {"name": r.get("school.name"), "programs": progs}, url
+
+
+async def opeid6(guard: Guard, unitid: str) -> tuple[dict | None, str]:
+    """The institution's name and 6-digit OPEID (None when Scorecard has no usable one)."""
+    data, url = await guard.get_json(URL, params={"id": unitid, "fields": "id,school.name,ope6_id"}, headers={"X-Api-Key": api_key()}, max_bytes=1_000_000)
+    results = data.get("results") if isinstance(data, dict) else None
+    if not isinstance(results, list):
+        raise UpstreamError("api.data.gov returned an unexpected response.")
+    if not results:
+        return None, url
+    code = results[0].get("ope6_id")
+    return {"name": results[0].get("school.name"), "opeid6": code if isinstance(code, str) and re.fullmatch(r"[0-9]{6}", code) else None}, url
 
 
 PAGE_SIZE = 100
